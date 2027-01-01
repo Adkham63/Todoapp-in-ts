@@ -1,55 +1,84 @@
 "use strict";
-let todos = [];
-let nextId = 1;
-const input = document.querySelector("#taskInput");
-const addButton = document.querySelector("#addButton");
-const list = document.querySelector("#todoList");
-function addTodo(task) {
-    if (task.trim() === "")
+const skills = [
+    { name: "TypeScript" },
+    { name: "HTML & CSS" },
+    { name: "JavaScript" },
+    { name: "Git" },
+];
+const projects = [
+    {
+        title: "Todo App",
+        description: "A small todo list built with TypeScript and the DOM API.",
+        link: "#",
+    },
+    {
+        title: "This Portfolio",
+        description: "The page you're looking at right now — built while learning TypeScript.",
+        link: "#",
+    },
+];
+function renderSkills() {
+    const container = document.querySelector("#skillsList");
+    if (!container)
         return;
-    todos.push({ id: nextId++, task, done: false });
-    render();
+    for (const skill of skills) {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = skill.name;
+        container.appendChild(tag);
+    }
 }
-function toggleTodo(id) {
-    const todo = todos.find((t) => t.id === id);
-    if (todo)
-        todo.done = !todo.done;
-    render();
-}
-function deleteTodo(id) {
-    todos = todos.filter((t) => t.id !== id);
-    render();
-}
-function render() {
-    if (!list)
+function renderProjects() {
+    const container = document.querySelector("#projectsList");
+    if (!container)
         return;
-    list.innerHTML = "";
-    for (const todo of todos) {
-        const li = document.createElement("li");
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = todo.done;
-        checkbox.addEventListener("change", () => toggleTodo(todo.id));
-        const span = document.createElement("span");
-        span.textContent = todo.task;
-        span.style.textDecoration = todo.done ? "line-through" : "none";
-        span.style.margin = "0 10px";
-        const deleteBtn = document.createElement("button");
-        deleteBtn.textContent = "Delete";
-        deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
-        li.append(checkbox, span, deleteBtn);
-        list.appendChild(li);
+    for (const project of projects) {
+        const card = document.createElement("div");
+        card.className = "project-card";
+        const title = document.createElement("h3");
+        title.textContent = project.title;
+        const desc = document.createElement("p");
+        desc.textContent = project.description;
+        const link = document.createElement("a");
+        link.href = project.link;
+        link.textContent = "View project →";
+        card.append(title, desc, link);
+        container.appendChild(card);
     }
 }
-addButton?.addEventListener("click", () => {
-    if (input) {
-        addTodo(input.value);
-        input.value = "";
+function applyTheme(isDark) {
+    document.body.classList.toggle("dark", isDark);
+    const button = document.querySelector("#themeToggle");
+    if (button) {
+        button.textContent = isDark ? "☀️" : "🌙";
     }
-});
-input?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && input) {
-        addTodo(input.value);
-        input.value = "";
+}
+function getInitialTheme() {
+    const saved = localStorage.getItem("theme");
+    if (saved === "dark")
+        return true;
+    if (saved === "light")
+        return false;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+function setupThemeToggle() {
+    const isDark = getInitialTheme();
+    applyTheme(isDark);
+    const button = document.querySelector("#themeToggle");
+    button?.addEventListener("click", () => {
+        const nowDark = !document.body.classList.contains("dark");
+        applyTheme(nowDark);
+        localStorage.setItem("theme", nowDark ? "dark" : "light");
+    });
+}
+function setFooter() {
+    const footer = document.querySelector("#footerText");
+    if (footer) {
+        const year = new Date().getFullYear();
+        footer.textContent = `© ${year} Yagami Light Built with TypeScript.`;
     }
-});
+}
+renderSkills();
+renderProjects();
+setupThemeToggle();
+setFooter();

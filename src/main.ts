@@ -1,69 +1,105 @@
-interface Todo {
-  id: number;
-  task: string;
-  done: boolean;
+interface Skill {
+  name: string;
 }
 
-let todos: Todo[] = [];
-let nextId = 1;
-
-const input = document.querySelector<HTMLInputElement>("#taskInput");
-const addButton = document.querySelector<HTMLButtonElement>("#addButton");
-const list = document.querySelector<HTMLUListElement>("#todoList");
-
-function addTodo(task: string): void {
-  if (task.trim() === "") return;
-  todos.push({ id: nextId++, task, done: false });
-  render();
+interface Project {
+  title: string;
+  description: string;
+  link: string;
 }
 
-function toggleTodo(id: number): void {
-  const todo = todos.find((t) => t.id === id);
-  if (todo) todo.done = !todo.done;
-  render();
-}
+const skills: Skill[] = [
+  { name: "TypeScript" },
+  { name: "HTML & CSS" },
+  { name: "JavaScript" },
+  { name: "Git" },
+];
 
-function deleteTodo(id: number): void {
-  todos = todos.filter((t) => t.id !== id);
-  render();
-}
+const projects: Project[] = [
+  {
+    title: "Todo App",
+    description: "A small todo list built with TypeScript and the DOM API.",
+    link: "#",
+  },
+  {
+    title: "This Portfolio",
+    description:
+      "The page you're looking at right now — built while learning TypeScript.",
+    link: "#",
+  },
+];
 
-function render(): void {
-  if (!list) return;
-  list.innerHTML = "";
+function renderSkills(): void {
+  const container = document.querySelector<HTMLDivElement>("#skillsList");
+  if (!container) return;
 
-  for (const todo of todos) {
-    const li = document.createElement("li");
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = todo.done;
-    checkbox.addEventListener("change", () => toggleTodo(todo.id));
-
-    const span = document.createElement("span");
-    span.textContent = todo.task;
-    span.style.textDecoration = todo.done ? "line-through" : "none";
-    span.style.margin = "0 10px";
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.textContent = "Delete";
-    deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
-
-    li.append(checkbox, span, deleteBtn);
-    list.appendChild(li);
+  for (const skill of skills) {
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = skill.name;
+    container.appendChild(tag);
   }
 }
 
-addButton?.addEventListener("click", () => {
-  if (input) {
-    addTodo(input.value);
-    input.value = "";
-  }
-});
+function renderProjects(): void {
+  const container = document.querySelector<HTMLDivElement>("#projectsList");
+  if (!container) return;
 
-input?.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && input) {
-    addTodo(input.value);
-    input.value = "";
+  for (const project of projects) {
+    const card = document.createElement("div");
+    card.className = "project-card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.title;
+
+    const desc = document.createElement("p");
+    desc.textContent = project.description;
+
+    const link = document.createElement("a");
+    link.href = project.link;
+    link.textContent = "View project →";
+
+    card.append(title, desc, link);
+    container.appendChild(card);
   }
-});
+}
+
+function applyTheme(isDark: boolean): void {
+  document.body.classList.toggle("dark", isDark);
+  const button = document.querySelector<HTMLButtonElement>("#themeToggle");
+  if (button) {
+    button.textContent = isDark ? "☀️" : "🌙";
+  }
+}
+
+function getInitialTheme(): boolean {
+  const saved = localStorage.getItem("theme");
+  if (saved === "dark") return true;
+  if (saved === "light") return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function setupThemeToggle(): void {
+  const isDark = getInitialTheme();
+  applyTheme(isDark);
+
+  const button = document.querySelector<HTMLButtonElement>("#themeToggle");
+  button?.addEventListener("click", () => {
+    const nowDark = !document.body.classList.contains("dark");
+    applyTheme(nowDark);
+    localStorage.setItem("theme", nowDark ? "dark" : "light");
+  });
+}
+
+function setFooter(): void {
+  const footer = document.querySelector<HTMLParagraphElement>("#footerText");
+  if (footer) {
+    const year = new Date().getFullYear();
+    footer.textContent = `© ${year} Yagami Light Built with TypeScript.`;
+  }
+}
+
+renderSkills();
+renderProjects();
+setupThemeToggle();
+setFooter();
